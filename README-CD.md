@@ -14,7 +14,7 @@ This diagram demonstrates how pushing a new version tag triggers the Github Acti
 
 My automated deployment is working. However, I was not able to include the negative test due to time constraint and my public ip was different from the IP allowed for testing in my security group. 
 
-##Part 1 - Script a Refresh
+## Part 1 - Script a Refresh
 
 ### EC2 Instance
  Configuration Details
@@ -104,7 +104,7 @@ verify installation:
 docker --version
 docker ps
 ```
-![Docker Installation](images/dockerps.webp)
+![Docker Installation](images/dockerps.png)
 
 
 ### Testing EC2 instance
@@ -179,7 +179,7 @@ This command above was used to verify the script.
 
 
 
-##Part 2 - Listen
+## Part 2 - Listen
 
 ### Install Webhook
 
@@ -323,7 +323,7 @@ git push origin v1.2.0
 
 The push with the tag caused the Github actions to execute and push the updated Docker image to Dockerhub. After this workflow was completed, github sent a payload to the webhook listener which executed on a bash script.
 
-![Automated Deployment](images/new_docker_id_webhook.png)
+![Automated Deployment](images/new_docker_id_after_webhook.png)
 
 The screenshot above shows my new Docker image was downloaded and a new contrainer with new id was created.
 
