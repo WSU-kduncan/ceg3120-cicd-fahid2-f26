@@ -6,7 +6,7 @@ The mission of this project is to automate the deployment by using a bash script
 
 ### CD Diagram
 
-![CD Diagram](images/workflow.draw.io.webp)
+![CD Diagram](images/workflow.drawio.png)
 
 This diagram demonstrates how pushing a new version tag triggers the Github Actiosn which in turn builds and pushes a new image to Dockerhub. Github also sends a payload to the webhook listener listenning on our EC2 instance on Port 9000. After validating the payload with the secret and upon completion of the workflow by the Github actions, it executes the bash script to put up a new container.
 
