@@ -249,3 +249,109 @@ This above shows that the webhook was successfully loaded.
 [Link to Hook Definition](deployment/hooks.json)
 
 
+### Configuring Webhook Service
+
+I configured webhook ssystemd service so it starts automatically when the EC2 instance stars.
+
+`/etc/systemd/system/webhook.service`
+
+![Webhook Service Status](images/systemctlstatuswebhook.png)
+
+The screenshot confirms that the webhook service was active.
+
+[Link to Webhook Service File](deployment/webhook.service)
+
+### Testing after reboot
+
+```bash
+sudo reboot
+```
+
+```bash
+docker ps
+sudo systemctl status webhook
+```
+![Testing After Reboot](images/uptimeafterreboot.png)
+
+
+This screenshot above confirms the uptime after successful reboot of the instance. 
+
+## Part 3 - Send a Payload
+
+### Configuring Github Webhook 
+
+To configure the github webhook, I opened settings on my repository and went to adding a webhook and configured the following:
+
+- Payload URL: http://3.225.123.224:9000/hooks/deploywebhook
+- Content Type: application/json
+- Secret: Same secret used in hooks.json
+- Event: Workflow runs
+- Active: Enabled
+
+
+### Why I Selected Workflow runs
+
+The reason behind selecting `workflow_run` instead of `push` was due to the fact that a push event would send the payloa dbefore the workflow had even completed building and pushing the image to DOckerhub. Therefore, I need to confirm that the script is executed once the workflow is done completely.
+
+### Payload delivery verify
+
+`Settings > Webhooks > Select Webhook > Recent Deliveries`
+
+
+![Webhook Before Deployment](images/before_deployment_webhook.png)
+
+### GitHub Webhooks vs DockerHub Webhooks
+
+Github Webhooks ares responsible to sending HTTP requests to external services when certain events occur within a given repository. These invents can include pushes, pulls, deletions. In this project, the `workflow_run` event was selected as the deployment of the new image should occur once the workflow has been done completely and not in the middle stage, like when only a push occurs. It is configured to run only when the image is built and pushed to Dockerhub
+Dockerhub webhook on the other hand sends HTTP requests only when an image is pushed in the dockerhub repository. However, dockerhub has no payload signing which could raise security issues. Also, it cannot verify whether an external build has succeeded or not.
+
+## Final testing 
+
+I modified the `index.html` file on my laptop and changed the websit heading from version 1.1 to 1.2. 
+
+![Website Before Deployment](images/websiterunning.png)
+
+I used the following commands and pushed the changes to Github and created a new version tag. 
+
+```bash
+git add web-content/index.html
+git commit -m "Updated website for version 1.2"
+git push
+git tag v1.2.0
+git push origin v1.2.0
+```
+
+The push with the tag caused the Github actions to execute and push the updated Docker image to Dockerhub. After this workflow was completed, github sent a payload to the webhook listener which executed on a bash script.
+
+![Automated Deployment](images/new_docker_id_webhook.png)
+
+The screenshot above shows my new Docker image was downloaded and a new contrainer with new id was created.
+
+![Website After Deployment](images/webhook_website_workflow_works.png)
+
+This screenshot above shows that my website now displays version 1.2 with the changes which confirms that our automated workflow works perfectly.
+
+## Resources
+
+- https://api.github.com/meta
+
+- https://docs.aws.amazon.com/serverless-application-model/latest/developerguide/install-docker.html
+
+- https://docs.docker.com/reference/cli/docker/container/run/
+
+- https://docs.docker.com/engine/containers/start-containers-automatically/
+
+- https://github.com/adnanh/webhook
+
+- https://github.com/adnanh/webhook/blob/master/docs/Hook-Rules.md
+
+- https://linuxhandbook.com/create-systemd-services/
+
+- https://docs.github.com/en/webhooks/using-webhooks/creating-webhooks
+
+- https://docs.github.com/en/webhooks/webhook-events-and-payloads
+
+- https://docs.github.com/en/webhooks/testing-and-troubleshooting-webhooks/viewing-webhook-deliveries
+
+- https://docs.docker.com/docker-hub/repos/manage/webhooks/
+  
