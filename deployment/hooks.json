@@ -1,0 +1,62 @@
+[
+    {
+        "id": "deploywebhook",
+        "execute-command": "/home/ec2-user/script.sh",
+        "command-working-directory": "/home/ec2-user",
+        "response-message": "Deployment has begun-",
+	"trigger-rule":
+{
+    "and":
+    [
+        {
+            "match":
+            {
+                "type": "payload-hmac-sha256",
+                "secret": "c813faad6f958f9ad33e370cc8dcde0558b75297a1c5f449861a25215d19bdb7",
+                "parameter":
+                {
+                    "source": "header",
+                    "name": "X-Hub-Signature-256"
+                }
+            }
+        },
+        {
+            "match":
+            {
+                "type": "value",
+                "value": "completed",
+                "parameter":
+                {
+                    "source": "payload",
+                    "name": "action"
+                }
+            }
+        },
+        {
+            "match":
+            {
+                "type": "value",
+                "value": "success",
+                "parameter":
+                {
+                    "source": "payload",
+                    "name": "workflow_run.conclusion"
+                }
+            }
+        },
+        {
+            "match":
+            {
+                "type": "value",
+                "value": "Docker Project CI",
+                "parameter":
+                {
+                    "source": "payload",
+                    "name": "workflow_run.name"
+                }
+            }
+        }
+    ]
+}
+    }
+]
