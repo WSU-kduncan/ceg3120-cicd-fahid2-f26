@@ -1,6 +1,6 @@
-#Project 7 - CD
+# Project 7 - CD
 
-##Overview
+## Overview
 
 The mission of this project is to automate the deployment by using a bash script and webhook workflow to remove and automatically build and upload a new docker container on the AWS EC2 instance. In project 6, the process of building and pushing images to dockerhub was automated but in this particular project, the process was made on the go whenever an image was made available. 
 
